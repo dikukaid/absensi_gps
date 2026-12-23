@@ -42,6 +42,12 @@
       <button onclick="switchTab('tabRingkasan')" id="nav-tabRingkasan" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-emerald-800/60 text-white font-semibold transition">
         <i class="fa-solid fa-chart-pie w-5 text-center"></i> Ringkasan
       </button>
+      <button onclick="switchTab('tabProfil')" id="nav-tabProfil" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-slate-800 text-slate-300 transition">
+        <i class="fa-solid fa-location-dot w-5 text-center"></i> Profil Absen
+      </button>
+      <button onclick="switchTab('tabPegawai')" id="nav-tabPegawai" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-slate-800 text-slate-300 transition">
+        <i class="fa-solid fa-users w-5 text-center"></i> Data Pegawai
+      </button>
       <button onclick="switchTab('tabJadwal')" id="nav-tabJadwal" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-slate-800 text-slate-300 transition">
         <i class="fa-solid fa-calendar-days w-5 text-center"></i> Jadwal & Rotasi
       </button>
@@ -115,15 +121,186 @@
         <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
           <h3 class="font-bold text-sm text-slate-800 mb-2">Panduan Cepat Admin</h3>
           <ul class="text-xs text-slate-600 space-y-2 list-disc list-inside">
+            <li>Atur jam kerja, koordinat GPS, dan radius absen di menu <strong>Profil Absen</strong>.</li>
+            <li>Tambah pegawai baru dan upload foto KTP di menu <strong>Data Pegawai</strong> (password awal dibuat otomatis dari <code>Settings</code>).</li>
             <li>Gunakan menu <strong>Jadwal & Rotasi</strong> untuk membuat jadwal otomatis (misal 3 masuk 1 libur, ganti shift) atau menukar shift pegawai.</li>
             <li>Gunakan menu <strong>Payroll & Bayar</strong> untuk menghitung rekap gaji Harian, Mingguan, atau Bulanan serta menandai status <strong>LUNAS</strong> (Transfer / Tunai).</li>
-            <li>Data Pegawai, Profil Absen, serta Logo/Nama Tempat Kerja dapat langsung dikelola melalui Google Sheets yang terhubung.</li>
           </ul>
         </div>
       </section>
 
       <!-- ========================
-           TAB 2: JADWAL & ROTASI
+           TAB 2: PROFIL ABSEN
+      ========================= -->
+      <section id="tabProfil" class="tab-content hidden space-y-6">
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+          <h3 class="font-bold text-sm text-slate-800 mb-4 flex items-center gap-2">
+            <i class="fa-solid fa-location-dot text-emerald-700"></i> Tambah / Edit Profil Absen
+          </h3>
+          <form onsubmit="submitSaveProfil(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+            <input type="hidden" id="prfId" />
+            <div class="lg:col-span-2">
+              <label class="font-semibold text-slate-600 block mb-1">Nama Divisi / Shift</label>
+              <input id="prfNama" required placeholder="Contoh: Shift Pagi - Depo" class="w-full px-3 py-2 border rounded-xl outline-none focus:ring-2 focus:ring-emerald-600" />
+            </div>
+            <div>
+              <label class="font-semibold text-slate-600 block mb-1">Jam Masuk (24 jam)</label>
+              <input id="prfMasuk" type="time" required class="w-full px-3 py-2 border rounded-xl outline-none focus:ring-2 focus:ring-emerald-600" />
+            </div>
+            <div>
+              <label class="font-semibold text-slate-600 block mb-1">Jam Pulang (24 jam)</label>
+              <input id="prfPulang" type="time" required class="w-full px-3 py-2 border rounded-xl outline-none focus:ring-2 focus:ring-emerald-600" />
+            </div>
+            <div>
+              <label class="font-semibold text-slate-600 block mb-1">Latitude</label>
+              <input id="prfLat" required placeholder="-7.79558" class="w-full px-3 py-2 border rounded-xl outline-none focus:ring-2 focus:ring-emerald-600" />
+            </div>
+            <div>
+              <label class="font-semibold text-slate-600 block mb-1">Longitude</label>
+              <input id="prfLng" required placeholder="110.36949" class="w-full px-3 py-2 border rounded-xl outline-none focus:ring-2 focus:ring-emerald-600" />
+            </div>
+            <div>
+              <label class="font-semibold text-slate-600 block mb-1">Radius (Meter)</label>
+              <input id="prfRadius" type="number" value="100" required class="w-full px-3 py-2 border rounded-xl outline-none focus:ring-2 focus:ring-emerald-600" />
+            </div>
+            <div>
+              <label class="font-semibold text-slate-600 block mb-1">Toleransi Telat (Menit)</label>
+              <input id="prfToleransi" type="number" value="15" required class="w-full px-3 py-2 border rounded-xl outline-none focus:ring-2 focus:ring-emerald-600" />
+            </div>
+            <div class="lg:col-span-4 flex flex-wrap gap-2 pt-1">
+              <button type="button" onclick="fillCurrentGpsForProfil()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-4 py-2 rounded-xl">
+                <i class="fa-solid fa-location-crosshairs mr-1"></i> Pakai Lokasi Saya Saat Ini
+              </button>
+              <button type="submit" class="bg-emerald-700 hover:bg-emerald-800 text-white font-semibold px-5 py-2 rounded-xl">
+                Simpan Profil
+              </button>
+              <button type="button" onclick="resetFormProfil()" class="bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold px-4 py-2 rounded-xl">
+                Reset Form
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="p-4 border-b border-slate-200 flex items-center justify-between">
+            <h3 class="font-bold text-sm text-slate-800">Daftar Profil Absen</h3>
+            <button onclick="loadProfilList()" class="text-xs bg-slate-800 text-white px-3 py-1.5 rounded-lg font-semibold">Muat Ulang</button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-50 text-slate-600 uppercase border-b">
+                <tr>
+                  <th class="px-4 py-3">ID</th>
+                  <th class="px-4 py-3">Divisi / Shift</th>
+                  <th class="px-4 py-3">Jam Kerja</th>
+                  <th class="px-4 py-3">Koordinat GPS</th>
+                  <th class="px-4 py-3 text-center">Radius</th>
+                  <th class="px-4 py-3 text-center">Toleransi</th>
+                  <th class="px-4 py-3 text-center">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tableProfilBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================
+           TAB 3: DATA PEGAWAI
+      ========================= -->
+      <section id="tabPegawai" class="tab-content hidden space-y-6">
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+          <h3 class="font-bold text-sm text-slate-800 mb-4 flex items-center gap-2">
+            <i class="fa-solid fa-user-plus text-emerald-700"></i> Tambah / Edit Data Pegawai
+          </h3>
+          <form onsubmit="submitSavePegawai(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+            <input type="hidden" id="pgwId" />
+            <div>
+              <label class="font-semibold text-slate-600 block mb-1">NIK KTP</label>
+              <input id="pgwNik" placeholder="3404xxxxxxxxxxxx" class="w-full px-3 py-2 border rounded-xl outline-none focus:ring-2 focus:ring-emerald-600" />
+            </div>
+            <div>
+              <label class="font-semibold text-slate-600 block mb-1">Nama Lengkap *</label>
+              <input id="pgwNama" required placeholder="Nama sesuai KTP" class="w-full px-3 py-2 border rounded-xl outline-none focus:ring-2 focus:ring-emerald-600" />
+            </div>
+            <div>
+              <label class="font-semibold text-slate-600 block mb-1">No. HP (Username) *</label>
+              <input id="pgwHp" type="tel" required placeholder="0812xxxxxxxx" class="w-full px-3 py-2 border rounded-xl outline-none focus:ring-2 focus:ring-emerald-600" />
+            </div>
+            <div>
+              <label class="font-semibold text-slate-600 block mb-1">Role</label>
+              <select id="pgwRole" class="w-full px-3 py-2 border rounded-xl outline-none focus:ring-2 focus:ring-emerald-600">
+                <option value="PEGAWAI">PEGAWAI</option>
+                <option value="ADMIN">ADMIN</option>
+                <option value="OWNER">OWNER</option>
+              </select>
+            </div>
+            <div>
+              <label class="font-semibold text-slate-600 block mb-1">ID Profil Default</label>
+              <input id="pgwProfil" placeholder="PRF-01" class="w-full px-3 py-2 border rounded-xl outline-none focus:ring-2 focus:ring-emerald-600" />
+            </div>
+            <div>
+              <label class="font-semibold text-slate-600 block mb-1">Skema Payroll</label>
+              <select id="pgwSkema" class="w-full px-3 py-2 border rounded-xl outline-none focus:ring-2 focus:ring-emerald-600">
+                <option value="HARIAN">HARIAN</option>
+                <option value="MINGGUAN">MINGGUAN</option>
+                <option value="BULANAN">BULANAN</option>
+              </select>
+            </div>
+            <div>
+              <label class="font-semibold text-slate-600 block mb-1">Gaji Pokok / Harian (Rp)</label>
+              <input id="pgwGaji" type="number" value="0" class="w-full px-3 py-2 border rounded-xl outline-none focus:ring-2 focus:ring-emerald-600" />
+            </div>
+            <div>
+              <label class="font-semibold text-slate-600 block mb-1">Tarif Lembur / Jam (Rp)</label>
+              <input id="pgwLembur" type="number" value="0" class="w-full px-3 py-2 border rounded-xl outline-none focus:ring-2 focus:ring-emerald-600" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="font-semibold text-slate-600 block mb-1">Upload Foto KTP (Opsional, JPG/PNG)</label>
+              <input id="pgwKtpFile" type="file" accept="image/*" class="w-full px-3 py-1.5 border rounded-xl bg-slate-50" />
+            </div>
+            <div>
+              <label class="font-semibold text-slate-600 block mb-1">Status Aktif</label>
+              <select id="pgwStatus" class="w-full px-3 py-2 border rounded-xl outline-none focus:ring-2 focus:ring-emerald-600">
+                <option value="AKTIF">AKTIF</option>
+                <option value="NONAKTIF">NONAKTIF</option>
+              </select>
+            </div>
+            <div class="flex items-end gap-2">
+              <button type="submit" class="flex-1 bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-2 rounded-xl">Simpan</button>
+              <button type="button" onclick="resetFormPegawai()" class="bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold px-3 py-2 rounded-xl">Reset</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="p-4 border-b border-slate-200 flex items-center justify-between">
+            <h3 class="font-bold text-sm text-slate-800">Daftar Pegawai</h3>
+            <button onclick="loadPegawaiList()" class="text-xs bg-slate-800 text-white px-3 py-1.5 rounded-lg font-semibold">Muat Ulang</button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-50 text-slate-600 uppercase border-b">
+                <tr>
+                  <th class="px-4 py-3">ID</th>
+                  <th class="px-4 py-3">Nama</th>
+                  <th class="px-4 py-3">No. HP</th>
+                  <th class="px-4 py-3">Role</th>
+                  <th class="px-4 py-3">Skema</th>
+                  <th class="px-4 py-3 text-right">Gaji</th>
+                  <th class="px-4 py-3 text-center">KTP</th>
+                  <th class="px-4 py-3">Status</th>
+                  <th class="px-4 py-3 text-center">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tablePegawaiBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================
+           TAB 4: JADWAL & ROTASI
       ========================= -->
       <section id="tabJadwal" class="tab-content hidden space-y-6">
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
@@ -244,7 +421,7 @@
       </section>
 
       <!-- ========================
-           TAB 3: PAYROLL & BAYAR
+           TAB 5: PAYROLL & BAYAR
       ========================= -->
       <section id="tabPayroll" class="tab-content hidden space-y-6">
         <!-- Form Generate Payroll -->
@@ -440,12 +617,16 @@
 
       const titles = {
         tabRingkasan: 'Ringkasan Payroll & Operasional',
+        tabProfil: 'Kelola Profil Absen & Lokasi',
+        tabPegawai: 'Database Pegawai & KTP',
         tabJadwal: 'Manajemen Jadwal & Rotasi Shift',
         tabPayroll: 'Payroll & Tracking Pembayaran'
       };
       document.getElementById('pageTitle').textContent = titles[tabId] || 'Admin Panel';
 
       if (window.innerWidth < 1024) toggleSidebar();
+      if (tabId === 'tabProfil') loadProfilList();
+      if (tabId === 'tabPegawai') loadPegawaiList();
       if (tabId === 'tabPayroll') loadPayrollList();
     }
 
@@ -456,6 +637,173 @@
 
     function formatRupiah(num) {
       return 'Rp ' + Number(num || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    }
+
+    // === PROFIL ABSEN ===
+    async function loadProfilList() {
+      const tbody = document.getElementById('tableProfilBody');
+      tbody.innerHTML = '<tr><td colspan="7" class="px-4 py-6 text-center text-slate-400">Memuat profil...</td></tr>';
+      const res = await callAPI({ action: 'getProfilList' });
+      if (res.status !== 'OK' || !res.data.length) {
+        tbody.innerHTML = '<tr><td colspan="7" class="px-4 py-6 text-center text-slate-400">Belum ada profil absen.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = res.data.map(p => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-4 py-3 font-semibold">${p.id_profil}</td>
+          <td class="px-4 py-3">${p.nama_divisi}</td>
+          <td class="px-4 py-3 whitespace-nowrap">${p.jam_masuk} - ${p.jam_pulang}</td>
+          <td class="px-4 py-3 font-mono text-[11px]">${p.latitude}, ${p.longitude}</td>
+          <td class="px-4 py-3 text-center">${p.radius_meter}m</td>
+          <td class="px-4 py-3 text-center">${p.toleransi_telat} mnt</td>
+          <td class="px-4 py-3 text-center">
+            <button onclick='editProfil(${JSON.stringify(p)})' class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 font-semibold">Edit</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function editProfil(p) {
+      document.getElementById('prfId').value = p.id_profil;
+      document.getElementById('prfNama').value = p.nama_divisi;
+      document.getElementById('prfMasuk').value = p.jam_masuk;
+      document.getElementById('prfPulang').value = p.jam_pulang;
+      document.getElementById('prfLat').value = p.latitude;
+      document.getElementById('prfLng').value = p.longitude;
+      document.getElementById('prfRadius').value = p.radius_meter;
+      document.getElementById('prfToleransi').value = p.toleransi_telat;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetFormProfil() {
+      document.getElementById('prfId').value = '';
+      document.getElementById('prfNama').value = '';
+      document.getElementById('prfMasuk').value = '';
+      document.getElementById('prfPulang').value = '';
+      document.getElementById('prfLat').value = '';
+      document.getElementById('prfLng').value = '';
+      document.getElementById('prfRadius').value = 100;
+      document.getElementById('prfToleransi').value = 15;
+    }
+
+    function fillCurrentGpsForProfil() {
+      if (!navigator.geolocation) return showToast('GPS tidak didukung browser', 'error');
+      navigator.geolocation.getCurrentPosition(pos => {
+        document.getElementById('prfLat').value = pos.coords.latitude.toFixed(6);
+        document.getElementById('prfLng').value = pos.coords.longitude.toFixed(6);
+        showToast('Koordinat GPS saat ini berhasil diisi!', 'success');
+      }, () => showToast('Gagal mengambil lokasi GPS', 'error'));
+    }
+
+    async function submitSaveProfil(e) {
+      e.preventDefault();
+      showLoading('Menyimpan profil absen...');
+      const res = await callAPI({
+        action: 'saveProfil',
+        role_peminta: currentUser.role,
+        admin_nama: currentUser.nama,
+        id_profil: document.getElementById('prfId').value,
+        nama_divisi: document.getElementById('prfNama').value.trim(),
+        jam_masuk: document.getElementById('prfMasuk').value,
+        jam_pulang: document.getElementById('prfPulang').value,
+        latitude: document.getElementById('prfLat').value,
+        longitude: document.getElementById('prfLng').value,
+        radius_meter: document.getElementById('prfRadius').value,
+        toleransi_telat: document.getElementById('prfToleransi').value
+      });
+      hideLoading();
+      showToast(res.message, res.status === 'OK' ? 'success' : 'error');
+      if (res.status === 'OK') { resetFormProfil(); loadProfilList(); }
+    }
+
+    // === PEGAWAI ===
+    async function loadPegawaiList() {
+      const tbody = document.getElementById('tablePegawaiBody');
+      tbody.innerHTML = '<tr><td colspan="9" class="px-4 py-6 text-center text-slate-400">Memuat pegawai...</td></tr>';
+      const res = await callAPI({ action: 'getPegawaiList' });
+      if (res.status !== 'OK' || !res.data.length) {
+        tbody.innerHTML = '<tr><td colspan="9" class="px-4 py-6 text-center text-slate-400">Belum ada data pegawai.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = res.data.map(p => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-4 py-3 font-semibold">${p.id_pegawai}</td>
+          <td class="px-4 py-3 font-semibold">${p.nama_lengkap}</td>
+          <td class="px-4 py-3">${p.no_hp}</td>
+          <td class="px-4 py-3">${p.role}</td>
+          <td class="px-4 py-3">${p.skema_payroll}</td>
+          <td class="px-4 py-3 text-right">${formatRupiah(p.gaji_pokok)}</td>
+          <td class="px-4 py-3 text-center">${p.url_foto_ktp ? `<a href="${p.url_foto_ktp}" target="_blank" class="text-emerald-700 underline">Lihat</a>` : '-'}</td>
+          <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${p.status_aktif === 'AKTIF' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">${p.status_aktif}</span></td>
+          <td class="px-4 py-3 text-center">
+            <button onclick='editPegawai(${JSON.stringify(p)})' class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 font-semibold">Edit</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function editPegawai(p) {
+      document.getElementById('pgwId').value = p.id_pegawai;
+      document.getElementById('pgwNik').value = p.nik_ktp;
+      document.getElementById('pgwNama').value = p.nama_lengkap;
+      document.getElementById('pgwHp').value = p.no_hp;
+      document.getElementById('pgwRole').value = p.role;
+      document.getElementById('pgwProfil').value = p.id_profil_default;
+      document.getElementById('pgwSkema').value = p.skema_payroll;
+      document.getElementById('pgwGaji').value = p.gaji_pokok;
+      document.getElementById('pgwLembur').value = p.tarif_lembur;
+      document.getElementById('pgwStatus').value = p.status_aktif;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetFormPegawai() {
+      document.getElementById('pgwId').value = '';
+      document.getElementById('pgwNik').value = '';
+      document.getElementById('pgwNama').value = '';
+      document.getElementById('pgwHp').value = '';
+      document.getElementById('pgwProfil').value = '';
+      document.getElementById('pgwGaji').value = 0;
+      document.getElementById('pgwLembur').value = 0;
+      document.getElementById('pgwKtpFile').value = '';
+    }
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function submitSavePegawai(e) {
+      e.preventDefault();
+      showLoading('Menyimpan data pegawai...');
+      let ktpBase64 = '';
+      const fileInput = document.getElementById('pgwKtpFile');
+      if (fileInput.files && fileInput.files[0]) {
+        ktpBase64 = await fileToBase64(fileInput.files[0]);
+      }
+
+      const res = await callAPI({
+        action: 'savePegawai',
+        role_peminta: currentUser.role,
+        admin_nama: currentUser.nama,
+        id_pegawai: document.getElementById('pgwId').value,
+        nik_ktp: document.getElementById('pgwNik').value.trim(),
+        nama_lengkap: document.getElementById('pgwNama').value.trim(),
+        no_hp: document.getElementById('pgwHp').value.trim(),
+        role: document.getElementById('pgwRole').value,
+        id_profil_default: document.getElementById('pgwProfil').value.trim(),
+        skema_payroll: document.getElementById('pgwSkema').value,
+        gaji_pokok: Number(document.getElementById('pgwGaji').value),
+        tarif_lembur: Number(document.getElementById('pgwLembur').value),
+        status_aktif: document.getElementById('pgwStatus').value,
+        ktp_base64: ktpBase64
+      });
+      hideLoading();
+      showToast(res.message, res.status === 'OK' ? 'success' : 'error');
+      if (res.status === 'OK') { resetFormPegawai(); loadPegawaiList(); }
     }
 
     // === JADWAL ===
