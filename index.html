@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Sistem Absensi & Payroll</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    video { transform: scaleX(-1); } /* Efek cermin untuk kamera selfie */
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- =========================================================
+       KONFIGURASI API (GANTI DENGAN URL WEB APP GAS ANDA)
+  ========================================================== -->
+  <script>
+    const API_URL = 'https://script.google.com/macros/s/GANTI_DENGAN_ID_DEPLOYMENT_ANDA/exec';
+  </script>
+
+  <!-- HEADER IDENTITAS TEMPAT KERJA -->
+  <header class="bg-emerald-900 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-md mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <img id="companyLogo" src="" alt="Logo" class="w-10 h-10 rounded-lg bg-white/10 object-contain p-0.5 hidden flex-shrink-0" />
+        <div id="companyLogoFallback" class="w-10 h-10 rounded-lg bg-emerald-700 flex items-center justify-center flex-shrink-0">
+          <i class="fa-solid fa-building text-lg"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 id="companyName" class="font-bold text-sm leading-tight truncate">Sistem Absensi & Payroll</h1>
+          <p id="companyAddress" class="text-[11px] text-emerald-200 truncate">Memuat profil tempat kerja...</p>
+        </div>
+      </div>
+      <button id="btnLogout" onclick="logout()" class="hidden text-xs bg-emerald-800 hover:bg-emerald-700 px-3 py-1.5 rounded-lg border border-emerald-600/50 transition">
+        <i class="fa-solid fa-right-from-bracket mr-1"></i> Keluar
+      </button>
+    </div>
+  </header>
+
+  <!-- KONTAINER UTAMA -->
+  <main class="flex-1 max-w-md w-full mx-auto p-4 flex flex-col justify-center">
+
+    <!-- ========================
+         1. VIEW LOGIN
+    ========================= -->
+    <section id="viewLogin" class="bg-white rounded-2xl shadow-lg p-6 border border-slate-200">
+      <div class="text-center mb-6">
+        <div class="w-14 h-14 bg-emerald-50 text-emerald-700 rounded-full flex items-center justify-center mx-auto mb-3 text-2xl">
+          <i class="fa-solid fa-fingerprint"></i>
+        </div>
+        <h2 class="text-xl font-bold text-slate-800">Masuk Pegawai</h2>
+        <p class="text-xs text-slate-500 mt-1">Gunakan Nomor Handphone & Password Anda</p>
+      </div>
+
+      <form id="formLogin" onsubmit="handleLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Nomor Handphone (Username)</label>
+          <div class="relative">
+            <i class="fa-solid fa-phone absolute left-3 top-3.5 text-slate-400 text-sm"></i>
+            <input type="tel" id="loginPhone" required placeholder="Contoh: 081234567890"
+              class="w-full pl-9 pr-3 py-2.5 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 outline-none" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Password</label>
+          <div class="relative">
+            <i class="fa-solid fa-lock absolute left-3 top-3.5 text-slate-400 text-sm"></i>
+            <input type="password" id="loginPassword" required placeholder="Masukkan password"
+              class="w-full pl-9 pr-10 py-2.5 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 outline-none" />
+            <button type="button" onclick="togglePwVisibility('loginPassword', this)" class="absolute right-3 top-3 text-slate-400 hover:text-slate-600">
+              <i class="fa-regular fa-eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" id="btnLoginSubmit"
+          class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-2.5 rounded-xl text-sm shadow transition flex items-center justify-center gap-2">
+          <span>Masuk Sekarang</span>
+          <i class="fa-solid fa-arrow-right"></i>
+        </button>
+      </form>
+    </section>
+
+    <!-- ========================
+         2. VIEW ABSENSI PEGAWAI
+    ========================= -->
+    <section id="viewAbsen" class="hidden space-y-4">
+
+      <!-- Kartu Profil & Jam Live -->
+      <div class="bg-gradient-to-br from-emerald-800 to-emerald-950 text-white rounded-2xl p-5 shadow-lg">
+        <div class="flex items-start justify-between">
+          <div>
+            <p class="text-xs text-emerald-200">Selamat datang,</p>
+            <h2 id="userName" class="text-lg font-bold leading-snug">-</h2>
+            <span id="userRoleBadge" class="inline-block mt-1 text-[10px] font-semibold bg-emerald-600/60 border border-emerald-400/40 px-2 py-0.5 rounded-full">PEGAWAI</span>
+          </div>
+          <div class="text-right">
+            <div id="liveClock" class="text-2xl font-mono font-bold tracking-wider">00:00:00</div>
+            <div id="liveDate" class="text-[11px] text-emerald-200">-</div>
+          </div>
+        </div>
+
+        <div class="mt-4 pt-3 border-t border-emerald-700/60 grid grid-cols-2 gap-3 text-xs">
+          <div>
+            <p class="text-emerald-300 text-[10px] uppercase tracking-wide">Jadwal Hari Ini</p>
+            <p id="jadwalInfo" class="font-semibold mt-0.5">Memuat...</p>
+          </div>
+          <div class="text-right">
+            <p class="text-emerald-300 text-[10px] uppercase tracking-wide">Upah / Lembur</p>
+            <p id="gajiInfo" class="font-semibold mt-0.5">Rp 0</p>
+          </div>
+        </div>
+
+        <a id="btnAdminPanel" href="admin.html" class="hidden mt-3 w-full bg-white/15 hover:bg-white/25 border border-white/20 text-white text-xs font-semibold py-2 rounded-xl flex items-center justify-center gap-2 transition">
+          <i class="fa-solid fa-gauge-high"></i> Buka Dashboard Admin
+        </a>
+      </div>
+
+      <!-- Status GPS -->
+      <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div id="gpsIconBox" class="w-9 h-9 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center flex-shrink-0">
+            <i class="fa-solid fa-location-crosshairs"></i>
+          </div>
+          <div class="min-w-0">
+            <p class="text-[11px] font-semibold text-slate-700" id="gpsStatusText">Mencari lokasi GPS...</p>
+            <p class="text-[10px] text-slate-500 truncate" id="gpsCoordText">Pastikan izin lokasi aktif</p>
+          </div>
+        </div>
+        <button onclick="getLocation()" class="text-xs text-emerald-700 font-semibold px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 flex-shrink-0">
+          <i class="fa-solid fa-rotate-right"></i>
+        </button>
+      </div>
+
+      <!-- Area Kamera Selfie -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wide">
+            <i class="fa-solid fa-camera mr-1 text-emerald-700"></i> Foto Selfie Absensi
+          </h3>
+          <button type="button" onclick="startCamera()" id="btnRestartCam" class="text-[11px] text-emerald-700 font-semibold">
+            Aktifkan Kamera
+          </button>
+        </div>
+
+        <div class="relative w-full aspect-[4/3] bg-slate-900 rounded-xl overflow-hidden flex items-center justify-center">
+          <video id="cameraVideo" autoplay playsinline muted class="w-full h-full object-cover"></video>
+          <canvas id="cameraCanvas" class="hidden"></canvas>
+          <img id="photoPreview" class="hidden w-full h-full object-cover" alt="Preview Selfie" />
+          <div id="cameraPlaceholder" class="absolute inset-0 flex flex-col items-center justify-center text-slate-400 text-xs">
+            <i class="fa-solid fa-video-slash text-2xl mb-2"></i>
+            <span>Kamera belum aktif</span>
+          </div>
+        </div>
+
+        <div class="flex gap-2">
+          <button type="button" onclick="capturePhoto()" id="btnCapture"
+            class="flex-1 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold py-2.5 rounded-xl transition">
+            <i class="fa-solid fa-camera mr-1"></i> Ambil Foto
+          </button>
+          <button type="button" onclick="retakePhoto()" id="btnRetake"
+            class="hidden flex-1 bg-amber-100 hover:bg-amber-200 text-amber-800 text-xs font-semibold py-2.5 rounded-xl transition">
+            <i class="fa-solid fa-rotate-left mr-1"></i> Foto Ulang
+          </button>
+        </div>
+
+        <div>
+          <input type="text" id="absenCatatan" placeholder="Catatan opsional (misal: tugas luar / kendala)"
+            class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-600 outline-none" />
+        </div>
+      </div>
+
+      <!-- Tombol Aksi Absensi -->
+      <div class="grid grid-cols-2 gap-3">
+        <button onclick="submitAbsensi('MASUK')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 rounded-2xl shadow-sm text-xs flex flex-col items-center gap-1 transition active:scale-95">
+          <i class="fa-solid fa-right-to-bracket text-lg"></i>
+          <span>ABSEN MASUK</span>
+        </button>
+        <button onclick="submitAbsensi('PULANG')" class="bg-rose-600 hover:bg-rose-700 text-white font-bold py-3.5 rounded-2xl shadow-sm text-xs flex flex-col items-center gap-1 transition active:scale-95">
+          <i class="fa-solid fa-right-from-bracket text-lg"></i>
+          <span>ABSEN PULANG</span>
+        </button>
+        <button onclick="submitAbsensi('MULAI_LEMBUR')" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3.5 rounded-2xl shadow-sm text-xs flex flex-col items-center gap-1 transition active:scale-95">
+          <i class="fa-solid fa-moon text-lg"></i>
+          <span>MULAI LEMBUR</span>
+        </button>
+        <button onclick="submitAbsensi('SELESAI_LEMBUR')" class="bg-teal-600 hover:bg-teal-700 text-white font-bold py-3.5 rounded-2xl shadow-sm text-xs flex flex-col items-center gap-1 transition active:scale-95">
+          <i class="fa-solid fa-check-double text-lg"></i>
+          <span>SELESAI LEMBUR</span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========================
+       MODAL WAJIB GANTI PASSWORD
+  ========================= -->
+  <div id="modalChangePw" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl">
+      <div class="text-center mb-4">
+        <div class="w-12 h-12 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center mx-auto mb-2 text-xl">
+          <i class="fa-solid fa-key"></i>
+        </div>
+        <h3 class="font-bold text-base text-slate-800">Wajib Ganti Password</h3>
+        <p class="text-xs text-slate-500 mt-1">Demi keamanan, silakan buat password baru (min. 6 karakter) sebelum mulai absen.</p>
+      </div>
+      <form onsubmit="handleChangePassword(event)" class="space-y-3">
+        <input type="password" id="newPassword" minlength="6" required placeholder="Password baru"
+          class="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-600 outline-none" />
+        <input type="password" id="confirmPassword" minlength="6" required placeholder="Ulangi password baru"
+          class="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-600 outline-none" />
+        <button type="submit" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-2.5 rounded-xl text-sm">
+          Simpan Password Baru
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST / ALERT NOTIFIKASI -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold text-white max-w-[90vw] text-center"></div>
+
+  <!-- LOADING OVERLAY -->
+  <div id="loadingOverlay" class="hidden fixed inset-0 bg-slate-900/50 z-50 flex flex-col items-center justify-center text-white">
+    <i class="fa-solid fa-circle-notch fa-spin text-3xl mb-2"></i>
+    <p id="loadingText" class="text-xs font-semibold">Memproses...</p>
+  </div>
+
+  <script>
+    let currentUser = null;
+    let currentLat = null;
+    let currentLng = null;
+    let capturedBase64 = '';
+    let videoStream = null;
+
+    // Inisialisasi saat halaman dimuat
+    document.addEventListener('DOMContentLoaded', () => {
+      loadCompanyProfile();
+      startClock();
+      const saved = localStorage.getItem('absensi_user');
+      if (saved) {
+        currentUser = JSON.parse(saved);
+        showAbsenView();
+      }
+    });
+
+    // Helper panggil API GAS (text/plain agar bebas CORS preflight)
+    async function callAPI(payload) {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      return await res.json();
+    }
+
+    // Muat Nama, Alamat, dan Logo Tempat Kerja dari sheet Settings
+    async function loadCompanyProfile() {
+      try {
+        const res = await callAPI({ action: 'getCompanyProfile' });
+        if (res.status === 'OK' && res.data) {
+          document.getElementById('companyName').textContent = res.data.name || 'Sistem Absensi & Payroll';
+          document.getElementById('companyAddress').textContent = res.data.address || res.data.phone || '';
+          if (res.data.logo_url) {
+            const img = document.getElementById('companyLogo');
+            img.src = res.data.logo_url;
+            img.onload = () => {
+              img.classList.remove('hidden');
+              document.getElementById('companyLogoFallback').classList.add('hidden');
+            };
+          }
+        }
+      } catch (e) {
+        document.getElementById('companyAddress').textContent = 'Gagal memuat profil usaha';
+      }
+    }
+
+    // Jam Live 24 Jam & Format Tanggal dd-mm-yyyy
+    function startClock() {
+      const update = () => {
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        const ss = String(now.getSeconds()).padStart(2, '0');
+        const dd = String(now.getDate()).padStart(2, '0');
+        const mo = String(now.getMonth() + 1).padStart(2, '0');
+        const yyyy = now.getFullYear();
+        document.getElementById('liveClock').textContent = `${hh}:${mm}:${ss}`;
+        document.getElementById('liveDate').textContent = `${dd}-${mo}-${yyyy}`;
+      };
+      update();
+      setInterval(update, 1000);
+    }
+
+    // Format Rupiah dengan titik
+    function formatRupiah(num) {
+      return 'Rp ' + Number(num || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    }
+
+    // LOGIN
+    async function handleLogin(e) {
+      e.preventDefault();
+      const username = document.getElementById('loginPhone').value.trim();
+      const password = document.getElementById('loginPassword').value.trim();
+
+      showLoading('Memverifikasi akun...');
+      try {
+        const res = await callAPI({ action: 'login', username, password });
+        hideLoading();
+        if (res.status !== 'OK') {
+          showToast(res.message || 'Login gagal', 'error');
+          return;
+        }
+        currentUser = res.user;
+        localStorage.setItem('absensi_user', JSON.stringify(currentUser));
+        showToast('Login berhasil!', 'success');
+
+        if (currentUser.wajib_ganti_pw) {
+          document.getElementById('modalChangePw').classList.remove('hidden');
+        } else {
+          showAbsenView();
+        }
+      } catch (err) {
+        hideLoading();
+        showToast('Koneksi gagal: ' + err.message, 'error');
+      }
+    }
+
+    // GANTI PASSWORD WAJIB
+    async function handleChangePassword(e) {
+      e.preventDefault();
+      const pw1 = document.getElementById('newPassword').value.trim();
+      const pw2 = document.getElementById('confirmPassword').value.trim();
+      if (pw1 !== pw2) {
+        showToast('Konfirmasi password tidak cocok!', 'error');
+        return;
+      }
+      showLoading('Menyimpan password baru...');
+      try {
+        const res = await callAPI({
+          action: 'changePassword',
+          id_pegawai: currentUser.id_pegawai,
+          new_password: pw1
+        });
+        hideLoading();
+        if (res.status !== 'OK') {
+          showToast(res.message, 'error');
+          return;
+        }
+        currentUser.wajib_ganti_pw = false;
+        localStorage.setItem('absensi_user', JSON.stringify(currentUser));
+        document.getElementById('modalChangePw').classList.add('hidden');
+        showToast('Password berhasil diperbarui!', 'success');
+        showAbsenView();
+      } catch (err) {
+        hideLoading();
+        showToast('Error: ' + err.message, 'error');
+      }
+    }
+
+    // TAMPILKAN HALAMAN ABSEN
+    async function showAbsenView() {
+      document.getElementById('viewLogin').classList.add('hidden');
+      document.getElementById('viewAbsen').classList.remove('hidden');
+      document.getElementById('btnLogout').classList.remove('hidden');
+
+      document.getElementById('userName').textContent = currentUser.nama;
+      document.getElementById('userRoleBadge').textContent = `${currentUser.role} • ${currentUser.skema_payroll}`;
+      document.getElementById('gajiInfo').textContent =
+        `${formatRupiah(currentUser.gaji_pokok)} / Lembur ${formatRupiah(currentUser.tarif_lembur)}/jam`;
+
+      if (['ADMIN', 'OWNER'].includes(currentUser.role)) {
+        document.getElementById('btnAdminPanel').classList.remove('hidden');
+      }
+
+      getLocation();
+      startCamera();
+
+      try {
+        const res = await callAPI({
+          action: 'getDashboardPegawai',
+          id_pegawai: currentUser.id_pegawai
+        });
+        if (res.status === 'OK') {
+          if (res.jadwal && res.profil) {
+            document.getElementById('jadwalInfo').textContent =
+              `${res.profil.nama_divisi} (${res.profil.jam_masuk} - ${res.profil.jam_pulang})`;
+          } else if (res.jadwal) {
+            document.getElementById('jadwalInfo').textContent = `Status: ${res.jadwal.status_jadwal}`;
+          } else {
+            document.getElementById('jadwalInfo').textContent = 'Tidak ada jadwal hari ini';
+          }
+        }
+      } catch (e) {
+        document.getElementById('jadwalInfo').textContent = 'Gagal memuat jadwal';
+      }
+    }
+
+    // AMBIL LOKASI GPS
+    function getLocation() {
+      const statusText = document.getElementById('gpsStatusText');
+      const coordText = document.getElementById('gpsCoordText');
+      const iconBox = document.getElementById('gpsIconBox');
+
+      if (!navigator.geolocation) {
+        statusText.textContent = 'GPS tidak didukung browser';
+        return;
+      }
+
+      statusText.textContent = 'Mencari koordinat GPS...';
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          currentLat = pos.coords.latitude;
+          currentLng = pos.coords.longitude;
+          statusText.textContent = `GPS Aktif (Akurasi ±${Math.round(pos.coords.accuracy)}m)`;
+          coordText.textContent = `${currentLat.toFixed(6)}, ${currentLng.toFixed(6)}`;
+          iconBox.className = 'w-9 h-9 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center flex-shrink-0';
+        },
+        (err) => {
+          statusText.textContent = 'Gagal mengakses GPS';
+          coordText.textContent = 'Izinkan akses lokasi di browser Anda';
+          iconBox.className = 'w-9 h-9 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center flex-shrink-0';
+        },
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    }
+
+    // KAMERA SELFIE
+    async function startCamera() {
+      const video = document.getElementById('cameraVideo');
+      const placeholder = document.getElementById('cameraPlaceholder');
+      try {
+        if (videoStream) {
+          videoStream.getTracks().forEach(t => t.stop());
+        }
+        videoStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
+          audio: false
+        });
+        video.srcObject = videoStream;
+        placeholder.classList.add('hidden');
+      } catch (e) {
+        placeholder.classList.remove('hidden');
+        showToast('Kamera tidak dapat diakses. Izinkan akses kamera di browser.', 'error');
+      }
+    }
+
+    function capturePhoto() {
+      const video = document.getElementById('cameraVideo');
+      const canvas = document.getElementById('cameraCanvas');
+      const preview = document.getElementById('photoPreview');
+
+      if (!video.srcObject) {
+        showToast('Aktifkan kamera terlebih dahulu!', 'error');
+        return;
+      }
+
+      // Kompres ukuran agar upload ke GAS/Drive cepat
+      const targetWidth = 480;
+      const ratio = video.videoHeight / video.videoWidth || 0.75;
+      canvas.width = targetWidth;
+      canvas.height = targetWidth * ratio;
+
+      const ctx = canvas.getContext('2d');
+      ctx.translate(canvas.width, 0);
+      ctx.scale(-1, 1);
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+      capturedBase64 = canvas.toDataURL('image/jpeg', 0.75);
+      preview.src = capturedBase64;
+      preview.classList.remove('hidden');
+      video.classList.add('hidden');
+
+      document.getElementById('btnCapture').classList.add('hidden');
+      document.getElementById('btnRetake').classList.remove('hidden');
+    }
+
+    function retakePhoto() {
+      capturedBase64 = '';
+      document.getElementById('photoPreview').classList.add('hidden');
+      document.getElementById('cameraVideo').classList.remove('hidden');
+      document.getElementById('btnCapture').classList.remove('hidden');
+      document.getElementById('btnRetake').classList.add('hidden');
+    }
+
+    // KIRIM ABSENSI
+    async function submitAbsensi(jenisAbsen) {
+      if (currentLat === null || currentLng === null) {
+        showToast('Lokasi GPS belum terbaca. Klik tombol refresh GPS.', 'error');
+        return;
+      }
+      if (!capturedBase64) {
+        showToast('Ambil foto selfie terlebih dahulu!', 'error');
+        return;
+      }
+
+      const catatan = document.getElementById('absenCatatan').value.trim();
+      showLoading(`Mengirim absen ${jenisAbsen}...`);
+
+      try {
+        const res = await callAPI({
+          action: 'submitAbsensi',
+          id_pegawai: currentUser.id_pegawai,
+          jenis_absen: jenisAbsen,
+          latitude: currentLat,
+          longitude: currentLng,
+          foto_base64: capturedBase64,
+          catatan: catatan
+        });
+        hideLoading();
+
+        if (res.status === 'OK') {
+          showToast(res.message, 'success');
+          document.getElementById('absenCatatan').value = '';
+          retakePhoto();
+        } else {
+          showToast(res.message || 'Absensi ditolak', 'error');
+        }
+      } catch (err) {
+        hideLoading();
+        showToast('Gagal mengirim: ' + err.message, 'error');
+      }
+    }
+
+    function logout() {
+      if (videoStream) videoStream.getTracks().forEach(t => t.stop());
+      localStorage.removeItem('absensi_user');
+      location.reload();
+    }
+
+    function togglePwVisibility(inputId, btn) {
+      const inp = document.getElementById(inputId);
+      const isPw = inp.type === 'password';
+      inp.type = isPw ? 'text' : 'password';
+      btn.innerHTML = isPw ? '<i class="fa-regular fa-eye-slash"></i>' : '<i class="fa-regular fa-eye"></i>';
+    }
+
+    function showLoading(text) {
+      document.getElementById('loadingText').textContent = text;
+      document.getElementById('loadingOverlay').classList.remove('hidden');
+    }
+
+    function hideLoading() {
+      document.getElementById('loadingOverlay').classList.add('hidden');
+    }
+
+    function showToast(msg, type = 'info') {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.className = 'fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold text-white max-w-[90vw] text-center ' +
+        (type === 'success' ? 'bg-emerald-700' : type === 'error' ? 'bg-rose-600' : 'bg-slate-800');
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 4000);
+    }
+  </script>
+</body>
+</html>
