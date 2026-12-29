@@ -14,11 +14,9 @@
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
 
-  <!-- =========================================================
-       KONFIGURASI API (GANTI DENGAN URL WEB APP GAS ANDA)
-  ========================================================== -->
+  <!-- KONFIGURASI API (GANTI DENGAN URL WEB APP GAS ANDA) -->
   <script>
-    const API_URL = 'https://script.google.com/macros/s/AKfycbzkY4xMU-RD2c70AYw2YY_mDugdCSA06BWbdktakDxYQsvC_4EkhLQLbRPADnkSru40LQ/exec';
+    const API_URL = 'https://script.google.com/macros/s/GANTI_DENGAN_ID_DEPLOYMENT_ANDA/exec';
   </script>
 
   <!-- HEADER IDENTITAS TEMPAT KERJA -->
@@ -58,7 +56,7 @@
           <div class="relative">
             <i class="fa-solid fa-phone absolute left-3 top-3.5 text-slate-400 text-sm"></i>
             <input type="tel" id="loginPhone" required placeholder="Contoh: 081234567890"
-              class="w-full pl-9 pr-3 py-2.5 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 outline-none" />
+              class="w-full pl-9 pr-3 py-2.5 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-600 outline-none" />
           </div>
         </div>
 
@@ -67,7 +65,7 @@
           <div class="relative">
             <i class="fa-solid fa-lock absolute left-3 top-3.5 text-slate-400 text-sm"></i>
             <input type="password" id="loginPassword" required placeholder="Masukkan password"
-              class="w-full pl-9 pr-10 py-2.5 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 outline-none" />
+              class="w-full pl-9 pr-10 py-2.5 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-600 outline-none" />
             <button type="button" onclick="togglePwVisibility('loginPassword', this)" class="absolute right-3 top-3 text-slate-400 hover:text-slate-600">
               <i class="fa-regular fa-eye"></i>
             </button>
@@ -176,7 +174,7 @@
         </div>
 
         <div>
-          <input type="text" id="absenCatatan" placeholder="Catatan opsional (misal: tugas luar / kendala)"
+          <input type="text" id="absenCatatan" placeholder="Catatan (wajib diisi saat SELESAI LEMBUR)"
             class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-600 outline-none" />
         </div>
       </div>
@@ -394,6 +392,14 @@
             document.getElementById('jadwalInfo').textContent = 'Tidak ada jadwal hari ini';
           }
 
+          // Cek otorisasi lembur dari Admin ([LEMBUR_OK])
+          const lemburOK = res.jadwal && String(res.jadwal.catatan || '').toUpperCase().includes('[LEMBUR_OK]');
+          document.querySelectorAll('button[onclick*="LEMBUR"]').forEach(btn => {
+            btn.disabled = !lemburOK;
+            btn.classList.toggle('opacity-40', !lemburOK);
+            btn.classList.toggle('cursor-not-allowed', !lemburOK);
+          });
+
           if (res.estimasi_gaji) {
             document.getElementById('estTotalGaji').textContent = formatRupiah(res.estimasi_gaji.estimasi_total);
             document.getElementById('estDetailText').textContent =
@@ -498,8 +504,13 @@
       }
 
       const catatan = document.getElementById('absenCatatan').value.trim();
-      showLoading(`Mengirim absen ${jenisAbsen}...`);
+      if (jenisAbsen === 'SELESAI_LEMBUR' && !catatan) {
+        showToast('Wajib mengisi catatan pekerjaan lembur di kolom catatan!', 'error');
+        document.getElementById('absenCatatan').focus();
+        return;
+      }
 
+      showLoading(`Mengirim absen ${jenisAbsen}...`);
       try {
         const res = await callAPI({
           action: 'submitAbsensi',
