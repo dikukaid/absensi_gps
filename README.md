@@ -1,5 +1,5 @@
 # Product Requirements Document (PRD)
-## Sistem Absensi & Payroll — Sinar Kelabu Caffe
+## Sistem Absensi & Payroll
 **Versi:** 2.0 (Update 29 Desember 2026)  
 **Arsitektur:** Frontend GitHub Pages (HTML/JS/Tailwind) + Backend Google Apps Script (Web App API) + Database Google Sheets + Google Drive + Telegram Bot API
 
