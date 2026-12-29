@@ -17,15 +17,13 @@
        KONFIGURASI API (SAMAKAN DENGAN index.html)
   ========================================================== -->
   <script>
-    const API_URL = 'https://script.google.com/macros/s/AKfycbzkY4xMU-RD2c70AYw2YY_mDugdCSA06BWbdktakDxYQsvC_4EkhLQLbRPADnkSru40LQ/exec';
+    const API_URL = 'https://script.google.com/macros/s/GANTI_DENGAN_ID_DEPLOYMENT_ANDA/exec';
   </script>
 
   <!-- OVERLAY MOBILE SIDEBAR -->
   <div id="sidebarOverlay" onclick="toggleSidebar()" class="hidden fixed inset-0 bg-black/50 z-30 lg:hidden"></div>
 
-  <!-- =========================================================
-       DARK SIDEBAR NAVIGASI
-  ========================================================== -->
+  <!-- DARK SIDEBAR NAVIGASI -->
   <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-64 bg-slate-900 text-slate-200 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 shadow-xl">
     <div class="p-5 border-b border-slate-800 flex items-center gap-3">
       <img id="companyLogo" src="" alt="Logo" class="w-10 h-10 rounded-lg bg-white/10 object-contain p-0.5 hidden flex-shrink-0" />
@@ -73,9 +71,7 @@
     </div>
   </aside>
 
-  <!-- =========================================================
-       KONTEN UTAMA
-  ========================================================== -->
+  <!-- KONTEN UTAMA -->
   <div class="flex-1 flex flex-col min-w-0">
 
     <!-- TOP BAR -->
@@ -91,9 +87,7 @@
 
     <main class="p-4 lg:p-6 space-y-6 max-w-7xl w-full mx-auto">
 
-      <!-- ========================
-           TAB 1: RINGKASAN
-      ========================= -->
+      <!-- TAB 1: RINGKASAN -->
       <section id="tabRingkasan" class="tab-content space-y-5">
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
@@ -119,19 +113,16 @@
         </div>
 
         <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
-          <h3 class="font-bold text-sm text-slate-800 mb-2">Panduan Cepat Admin</h3>
-          <ul class="text-xs text-slate-600 space-y-2 list-disc list-inside">
-            <li>Atur jam kerja, koordinat GPS, dan radius absen di menu <strong>Profil Absen</strong>.</li>
-            <li>Tambah pegawai baru dan upload foto KTP di menu <strong>Data Pegawai</strong> (password awal dibuat otomatis dari <code>Settings</code>).</li>
-            <li>Gunakan menu <strong>Jadwal & Rotasi</strong> untuk membuat jadwal otomatis (misal 3 masuk 1 libur, ganti shift) atau menukar shift pegawai.</li>
-            <li>Gunakan menu <strong>Payroll & Bayar</strong> untuk menghitung rekap gaji Harian, Mingguan, atau Bulanan serta menandai status <strong>LUNAS</strong> (Transfer / Tunai).</li>
+          <h3 class="font-bold text-sm text-slate-800 mb-2">Aturan Operasional Aktif</h3>
+          <ul class="text-xs text-slate-600 space-y-1.5 list-disc list-inside">
+            <li>Absen masuk melebihi toleransi keterlambatan (<code>TELAT</code>) atau pulang lebih awal (<code>PULANG_CEPAT</code>) otomatis dihitung <strong>0.5 hari</strong>.</li>
+            <li>Seluruh input tanggal sudah menggunakan kalender picker agar bebas salah format.</li>
+            <li>Perubahan status payroll menjadi <strong>LUNAS</strong> otomatis mengirim notifikasi ke Telegram.</li>
           </ul>
         </div>
       </section>
 
-      <!-- ========================
-           TAB 2: PROFIL ABSEN
-      ========================= -->
+      <!-- TAB 2: PROFIL ABSEN -->
       <section id="tabProfil" class="tab-content hidden space-y-6">
         <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
           <h3 class="font-bold text-sm text-slate-800 mb-4 flex items-center gap-2">
@@ -205,9 +196,7 @@
         </div>
       </section>
 
-      <!-- ========================
-           TAB 3: DATA PEGAWAI
-      ========================= -->
+      <!-- TAB 3: DATA PEGAWAI -->
       <section id="tabPegawai" class="tab-content hidden space-y-6">
         <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
           <h3 class="font-bold text-sm text-slate-800 mb-4 flex items-center gap-2">
@@ -299,9 +288,7 @@
         </div>
       </section>
 
-      <!-- ========================
-           TAB 4: JADWAL & ROTASI
-      ========================= -->
+      <!-- TAB 4: JADWAL & ROTASI -->
       <section id="tabJadwal" class="tab-content hidden space-y-6">
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
           <!-- Form Auto-Generate Jadwal -->
@@ -316,8 +303,8 @@
                   <input id="genPegawai" required placeholder="PGW-001" class="w-full px-3 py-2 border rounded-xl outline-none focus:ring-2 focus:ring-emerald-600" />
                 </div>
                 <div>
-                  <label class="font-semibold text-slate-600 block mb-1">Tgl Mulai (dd-mm-yyyy)</label>
-                  <input id="genTglMulai" required placeholder="01-01-2027" class="w-full px-3 py-2 border rounded-xl outline-none focus:ring-2 focus:ring-emerald-600" />
+                  <label class="font-semibold text-slate-600 block mb-1">Tanggal Mulai</label>
+                  <input id="genTglMulai" type="date" required class="w-full px-3 py-2 border rounded-xl outline-none focus:ring-2 focus:ring-emerald-600" />
                 </div>
               </div>
               <div class="grid grid-cols-3 gap-3">
@@ -356,8 +343,8 @@
                   <input id="editPegawai" required placeholder="PGW-001" class="w-full px-3 py-2 border rounded-xl outline-none focus:ring-2 focus:ring-indigo-600" />
                 </div>
                 <div>
-                  <label class="font-semibold text-slate-600 block mb-1">Tanggal (dd-mm-yyyy)</label>
-                  <input id="editTanggal" required placeholder="03-01-2027" class="w-full px-3 py-2 border rounded-xl outline-none focus:ring-2 focus:ring-indigo-600" />
+                  <label class="font-semibold text-slate-600 block mb-1">Tanggal</label>
+                  <input id="editTanggal" type="date" required class="w-full px-3 py-2 border rounded-xl outline-none focus:ring-2 focus:ring-indigo-600" />
                 </div>
               </div>
               <div class="grid grid-cols-2 gap-3">
@@ -393,7 +380,7 @@
             <h3 class="font-bold text-sm text-slate-800">Daftar Jadwal Pegawai</h3>
             <div class="flex flex-wrap gap-2 text-xs">
               <input id="filterJadwalPegawai" placeholder="Filter ID Pegawai" class="px-3 py-1.5 border rounded-lg w-36" />
-              <input id="filterJadwalBulan" placeholder="MM-yyyy (mis 01-2027)" class="px-3 py-1.5 border rounded-lg w-40" />
+              <input id="filterJadwalBulan" placeholder="MM-yyyy (mis 12-2026)" class="px-3 py-1.5 border rounded-lg w-40" />
               <button onclick="loadJadwalList()" class="bg-slate-800 text-white px-3 py-1.5 rounded-lg font-semibold hover:bg-slate-900">
                 <i class="fa-solid fa-magnifying-glass mr-1"></i> Muat
               </button>
@@ -420,9 +407,7 @@
         </div>
       </section>
 
-      <!-- ========================
-           TAB 5: PAYROLL & BAYAR
-      ========================= -->
+      <!-- TAB 5: PAYROLL & BAYAR -->
       <section id="tabPayroll" class="tab-content hidden space-y-6">
         <!-- Form Generate Payroll -->
         <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
@@ -432,15 +417,15 @@
           <form onsubmit="submitGeneratePayroll(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs items-end">
             <div>
               <label class="font-semibold text-slate-600 block mb-1">Label Periode</label>
-              <input id="payLabel" required placeholder="Minggu 1 Jan 2027" class="w-full px-3 py-2 border rounded-xl outline-none focus:ring-2 focus:ring-emerald-600" />
+              <input id="payLabel" required placeholder="Minggu 4 Des 2026" class="w-full px-3 py-2 border rounded-xl outline-none focus:ring-2 focus:ring-emerald-600" />
             </div>
             <div>
-              <label class="font-semibold text-slate-600 block mb-1">Tgl Mulai (dd-mm-yyyy)</label>
-              <input id="payStart" required placeholder="01-01-2027" class="w-full px-3 py-2 border rounded-xl outline-none focus:ring-2 focus:ring-emerald-600" />
+              <label class="font-semibold text-slate-600 block mb-1">Tanggal Mulai</label>
+              <input id="payStart" type="date" required class="w-full px-3 py-2 border rounded-xl outline-none focus:ring-2 focus:ring-emerald-600" />
             </div>
             <div>
-              <label class="font-semibold text-slate-600 block mb-1">Tgl Selesai (dd-mm-yyyy)</label>
-              <input id="payEnd" required placeholder="07-01-2027" class="w-full px-3 py-2 border rounded-xl outline-none focus:ring-2 focus:ring-emerald-600" />
+              <label class="font-semibold text-slate-600 block mb-1">Tanggal Selesai</label>
+              <input id="payEnd" type="date" required class="w-full px-3 py-2 border rounded-xl outline-none focus:ring-2 focus:ring-emerald-600" />
             </div>
             <div>
               <label class="font-semibold text-slate-600 block mb-1">Skema (Opsional)</label>
@@ -569,13 +554,26 @@
       const dd = String(now.getDate()).padStart(2, '0');
       const mm = String(now.getMonth() + 1).padStart(2, '0');
       const yyyy = now.getFullYear();
+      const isoToday = `${yyyy}-${mm}-${dd}`;
+
       document.getElementById('currentDateLabel').textContent = `${dd}-${mm}-${yyyy}`;
       document.getElementById('filterPayBulan').value = `${mm}-${yyyy}`;
       document.getElementById('filterJadwalBulan').value = `${mm}-${yyyy}`;
+      document.getElementById('genTglMulai').value = isoToday;
+      document.getElementById('editTanggal').value = isoToday;
+      document.getElementById('payStart').value = isoToday;
+      document.getElementById('payEnd').value = isoToday;
 
       loadCompanyProfile();
       loadPayrollList();
     });
+
+    // Konversi nilai <input type="date"> (yyyy-MM-dd) ke format backend (dd-MM-yyyy)
+    function toDDMMYYYY(isoDate) {
+      if (!isoDate) return '';
+      const [y, m, d] = isoDate.split('-');
+      return `${d}-${m}-${y}`;
+    }
 
     async function callAPI(payload) {
       const res = await fetch(API_URL, {
@@ -816,7 +814,7 @@
           action: 'generateJadwalRotasi',
           role_peminta: currentUser.role,
           id_pegawai: document.getElementById('genPegawai').value.trim(),
-          tgl_mulai: document.getElementById('genTglMulai').value.trim(),
+          tgl_mulai: toDDMMYYYY(document.getElementById('genTglMulai').value),
           jumlah_hari: Number(document.getElementById('genJumlahHari').value),
           hari_masuk: Number(document.getElementById('genMasuk').value),
           hari_libur: Number(document.getElementById('genLibur').value),
@@ -840,7 +838,7 @@
           action: 'updateJadwalByAdmin',
           role_peminta: currentUser.role,
           id_pegawai: document.getElementById('editPegawai').value.trim(),
-          tanggal: document.getElementById('editTanggal').value.trim(),
+          tanggal: toDDMMYYYY(document.getElementById('editTanggal').value),
           id_profil_baru: document.getElementById('editProfil').value.trim(),
           status_baru: document.getElementById('editStatus').value,
           admin_nama: currentUser.nama,
@@ -897,8 +895,8 @@
           action: 'generatePayroll',
           role_peminta: currentUser.role,
           periode_label: document.getElementById('payLabel').value.trim(),
-          tgl_mulai: document.getElementById('payStart').value.trim(),
-          tgl_selesai: document.getElementById('payEnd').value.trim(),
+          tgl_mulai: toDDMMYYYY(document.getElementById('payStart').value),
+          tgl_selesai: toDDMMYYYY(document.getElementById('payEnd').value),
           skema_filter: document.getElementById('paySkema').value,
           admin_nama: currentUser.nama
         });
@@ -967,7 +965,7 @@
     function openModalBayar(id, nama, total, status, metode) {
       document.getElementById('modalPayId').value = id;
       document.getElementById('modalBayarInfo').textContent = `${nama} — Total: ${formatRupiah(total)}`;
-      document.getElementById('modalPayStatus').value = status === 'LUNAS' ? 'LUNAS' : 'LUNAS';
+      document.getElementById('modalPayStatus').value = 'LUNAS';
       document.getElementById('modalPayMetode').value = metode || 'TRANSFER';
       document.getElementById('modalPayCatatan').value = '';
       document.getElementById('modalBayar').classList.remove('hidden');
