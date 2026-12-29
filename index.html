@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <style>
     body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    video { transform: scaleX(-1); } /* Efek cermin untuk kamera selfie */
+    video { transform: scaleX(-1); }
     .hidden { display: none !important; }
   </style>
 </head>
@@ -18,7 +18,7 @@
        KONFIGURASI API (GANTI DENGAN URL WEB APP GAS ANDA)
   ========================================================== -->
   <script>
-    const API_URL = 'https://script.google.com/macros/s/AKfycbzkY4xMU-RD2c70AYw2YY_mDugdCSA06BWbdktakDxYQsvC_4EkhLQLbRPADnkSru40LQ/exec';
+    const API_URL = 'https://script.google.com/macros/s/GANTI_DENGAN_ID_DEPLOYMENT_ANDA/exec';
   </script>
 
   <!-- HEADER IDENTITAS TEMPAT KERJA -->
@@ -40,12 +40,9 @@
     </div>
   </header>
 
-  <!-- KONTAINER UTAMA -->
   <main class="flex-1 max-w-md w-full mx-auto p-4 flex flex-col justify-center">
 
-    <!-- ========================
-         1. VIEW LOGIN
-    ========================= -->
+    <!-- 1. VIEW LOGIN -->
     <section id="viewLogin" class="bg-white rounded-2xl shadow-lg p-6 border border-slate-200">
       <div class="text-center mb-6">
         <div class="w-14 h-14 bg-emerald-50 text-emerald-700 rounded-full flex items-center justify-center mx-auto mb-3 text-2xl">
@@ -85,9 +82,7 @@
       </form>
     </section>
 
-    <!-- ========================
-         2. VIEW ABSENSI PEGAWAI
-    ========================= -->
+    <!-- 2. VIEW ABSENSI PEGAWAI -->
     <section id="viewAbsen" class="hidden space-y-4">
 
       <!-- Kartu Profil & Jam Live -->
@@ -118,6 +113,18 @@
         <a id="btnAdminPanel" href="admin.html" class="hidden mt-3 w-full bg-white/15 hover:bg-white/25 border border-white/20 text-white text-xs font-semibold py-2 rounded-xl flex items-center justify-center gap-2 transition">
           <i class="fa-solid fa-gauge-high"></i> Buka Dashboard Admin
         </a>
+      </div>
+
+      <!-- Kartu Estimasi Gaji Berjalan Bulan Ini -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex items-center justify-between gap-3">
+        <div>
+          <p class="text-[10px] font-bold text-slate-500 uppercase tracking-wide">Estimasi Gaji Bulan Ini</p>
+          <p id="estTotalGaji" class="text-xl font-bold text-emerald-700 mt-0.5">Rp 0</p>
+          <p id="estDetailText" class="text-[11px] text-slate-500 mt-0.5">Hadir: 0 hari • Lembur: 0 jam</p>
+        </div>
+        <div class="w-10 h-10 rounded-full bg-emerald-50 text-emerald-700 flex items-center justify-center flex-shrink-0">
+          <i class="fa-solid fa-wallet text-lg"></i>
+        </div>
       </div>
 
       <!-- Status GPS -->
@@ -196,9 +203,7 @@
     </section>
   </main>
 
-  <!-- ========================
-       MODAL WAJIB GANTI PASSWORD
-  ========================= -->
+  <!-- MODAL WAJIB GANTI PASSWORD -->
   <div id="modalChangePw" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl">
       <div class="text-center mb-4">
@@ -220,7 +225,7 @@
     </div>
   </div>
 
-  <!-- TOAST / ALERT NOTIFIKASI -->
+  <!-- TOAST -->
   <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold text-white max-w-[90vw] text-center"></div>
 
   <!-- LOADING OVERLAY -->
@@ -236,7 +241,6 @@
     let capturedBase64 = '';
     let videoStream = null;
 
-    // Inisialisasi saat halaman dimuat
     document.addEventListener('DOMContentLoaded', () => {
       loadCompanyProfile();
       startClock();
@@ -247,7 +251,6 @@
       }
     });
 
-    // Helper panggil API GAS (text/plain agar bebas CORS preflight)
     async function callAPI(payload) {
       const res = await fetch(API_URL, {
         method: 'POST',
@@ -257,7 +260,6 @@
       return await res.json();
     }
 
-    // Muat Nama, Alamat, dan Logo Tempat Kerja dari sheet Settings
     async function loadCompanyProfile() {
       try {
         const res = await callAPI({ action: 'getCompanyProfile' });
@@ -278,7 +280,6 @@
       }
     }
 
-    // Jam Live 24 Jam & Format Tanggal dd-mm-yyyy
     function startClock() {
       const update = () => {
         const now = new Date();
@@ -295,12 +296,10 @@
       setInterval(update, 1000);
     }
 
-    // Format Rupiah dengan titik
     function formatRupiah(num) {
       return 'Rp ' + Number(num || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
     }
 
-    // LOGIN
     async function handleLogin(e) {
       e.preventDefault();
       const username = document.getElementById('loginPhone').value.trim();
@@ -329,7 +328,6 @@
       }
     }
 
-    // GANTI PASSWORD WAJIB
     async function handleChangePassword(e) {
       e.preventDefault();
       const pw1 = document.getElementById('newPassword').value.trim();
@@ -361,7 +359,6 @@
       }
     }
 
-    // TAMPILKAN HALAMAN ABSEN
     async function showAbsenView() {
       document.getElementById('viewLogin').classList.add('hidden');
       document.getElementById('viewAbsen').classList.remove('hidden');
@@ -378,7 +375,10 @@
 
       getLocation();
       startCamera();
+      refreshDashboardPegawai();
+    }
 
+    async function refreshDashboardPegawai() {
       try {
         const res = await callAPI({
           action: 'getDashboardPegawai',
@@ -393,13 +393,18 @@
           } else {
             document.getElementById('jadwalInfo').textContent = 'Tidak ada jadwal hari ini';
           }
+
+          if (res.estimasi_gaji) {
+            document.getElementById('estTotalGaji').textContent = formatRupiah(res.estimasi_gaji.estimasi_total);
+            document.getElementById('estDetailText').textContent =
+              `Hadir: ${res.estimasi_gaji.total_hadir} hari • Lembur: ${res.estimasi_gaji.total_jam_lembur} jam`;
+          }
         }
       } catch (e) {
         document.getElementById('jadwalInfo').textContent = 'Gagal memuat jadwal';
       }
     }
 
-    // AMBIL LOKASI GPS
     function getLocation() {
       const statusText = document.getElementById('gpsStatusText');
       const coordText = document.getElementById('gpsCoordText');
@@ -419,7 +424,7 @@
           coordText.textContent = `${currentLat.toFixed(6)}, ${currentLng.toFixed(6)}`;
           iconBox.className = 'w-9 h-9 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center flex-shrink-0';
         },
-        (err) => {
+        () => {
           statusText.textContent = 'Gagal mengakses GPS';
           coordText.textContent = 'Izinkan akses lokasi di browser Anda';
           iconBox.className = 'w-9 h-9 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center flex-shrink-0';
@@ -428,14 +433,11 @@
       );
     }
 
-    // KAMERA SELFIE
     async function startCamera() {
       const video = document.getElementById('cameraVideo');
       const placeholder = document.getElementById('cameraPlaceholder');
       try {
-        if (videoStream) {
-          videoStream.getTracks().forEach(t => t.stop());
-        }
+        if (videoStream) videoStream.getTracks().forEach(t => t.stop());
         videoStream = await navigator.mediaDevices.getUserMedia({
           video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
           audio: false
@@ -458,7 +460,6 @@
         return;
       }
 
-      // Kompres ukuran agar upload ke GAS/Drive cepat
       const targetWidth = 480;
       const ratio = video.videoHeight / video.videoWidth || 0.75;
       canvas.width = targetWidth;
@@ -486,7 +487,6 @@
       document.getElementById('btnRetake').classList.add('hidden');
     }
 
-    // KIRIM ABSENSI
     async function submitAbsensi(jenisAbsen) {
       if (currentLat === null || currentLng === null) {
         showToast('Lokasi GPS belum terbaca. Klik tombol refresh GPS.', 'error');
@@ -516,6 +516,7 @@
           showToast(res.message, 'success');
           document.getElementById('absenCatatan').value = '';
           retakePhoto();
+          refreshDashboardPegawai();
         } else {
           showToast(res.message || 'Absensi ditolak', 'error');
         }
